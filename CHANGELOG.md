@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/rtammekivi/dlink_anweb/compare/v0.2.0...v0.2.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* reload on options change via OptionsFlowWithReload ([0c1c693](https://github.com/rtammekivi/dlink_anweb/commit/0c1c693b2cc28d7b6f4233d4e1467359e87cab0b))
+* replace deprecated device registry calls ([cf25b33](https://github.com/rtammekivi/dlink_anweb/commit/cf25b337151dcd1cd37fbfd13e335eec28561c8e))
+
 ## [0.2.0](https://github.com/rtammekivi/dlink_anweb/compare/v0.1.0...v0.2.0) (2026-12-07)
 
 
