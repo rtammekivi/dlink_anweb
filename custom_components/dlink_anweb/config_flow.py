@@ -10,6 +10,7 @@ from homeassistant.config_entries import (
     ConfigFlow,
     ConfigFlowResult,
     OptionsFlow,
+    OptionsFlowWithReload,
 )
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import callback
@@ -108,7 +109,7 @@ class AnwebConfigFlow(ConfigFlow, domain=DOMAIN):
         return AnwebOptionsFlow()
 
 
-class AnwebOptionsFlow(OptionsFlow):
+class AnwebOptionsFlow(OptionsFlowWithReload):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:

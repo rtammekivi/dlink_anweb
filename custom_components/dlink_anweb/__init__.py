@@ -30,7 +30,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: AnwebConfigEntry) -> boo
         configuration_url=f"http://{entry.data[CONF_HOST]}",
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
 
 
@@ -39,7 +38,3 @@ async def async_unload_entry(hass: HomeAssistant, entry: AnwebConfigEntry) -> bo
     if unloaded:
         await entry.runtime_data.client.logout()
     return unloaded
-
-
-async def _async_reload(hass: HomeAssistant, entry: AnwebConfigEntry) -> None:
-    await hass.config_entries.async_reload(entry.entry_id)
