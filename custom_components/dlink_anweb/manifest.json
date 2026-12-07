@@ -1,0 +1,17 @@
+{
+  "domain": "dlink_anweb",
+  "name": "D-Link Anweb Wi-Fi Tracker",
+  "codeowners": [
+    "@rtammekivi"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/rtammekivi/dlink_anweb",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/rtammekivi/dlink_anweb/issues",
+  "loggers": [
+    "custom_components.dlink_anweb"
+  ],
+  "requirements": [],
+  "version": "0.0.0"
+}
