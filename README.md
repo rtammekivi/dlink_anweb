@@ -12,7 +12,9 @@ These routers do not speak HNAP, so the older D-Link trackers don't work with th
 - Each associated Wi-Fi station becomes a `device_tracker` entity (`home` / `not_home`)
   with `band`, `signal_strength` and `standard` attributes.
 - IP address comes from the router's neighbour table. The router does not expose
-  DHCP hostnames, so devices are named by MAC until you rename them.
+  DHCP hostnames, so devices are named after the MAC vendor, e.g. `Xiaomi 89:36:03`,
+  or `Private 3e:f9:2d` for randomized phone addresses. Names set by you or by another
+  integration that owns the same device are left alone.
 - Previously seen devices are restored as `not_home` after a restart.
 
 ## Install

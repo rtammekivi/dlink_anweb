@@ -2,15 +2,18 @@ from __future__ import annotations
 
 from typing import Any
 
+import aiooui
+
 from homeassistant.components.device_tracker import ScannerEntity
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import AnwebConfigEntry, AnwebCoordinator
+from .naming import device_name
 
 
 async def async_setup_entry(
@@ -20,6 +23,21 @@ async def async_setup_entry(
 ) -> None:
     coordinator = entry.runtime_data
     tracked: set[str] = set()
+    devices = dr.async_get(hass)
+    if not aiooui.is_loaded():
+        await aiooui.async_load()
+
+    @callback
+    def name_for(mac: str) -> str | None:
+        device = devices.async_get_device(connections={(CONNECTION_NETWORK_MAC, mac)})
+        if (
+            device
+            and device.name != mac
+            and device.config_entries - {entry.entry_id}
+        ):
+            return None
+        client = coordinator.known.get(mac)
+        return device_name(mac, client.hostname if client else None, aiooui.get_vendor(mac))
 
     @callback
     def add_new(macs: set[str]) -> None:
@@ -27,7 +45,7 @@ async def async_setup_entry(
         if not new:
             return
         tracked.update(new)
-        async_add_entities(AnwebTracker(coordinator, mac) for mac in new)
+        async_add_entities(AnwebTracker(coordinator, mac, name_for(mac)) for mac in new)
 
     registry = er.async_get(hass)
     add_new(
@@ -48,7 +66,9 @@ class AnwebTracker(CoordinatorEntity[AnwebCoordinator], ScannerEntity):
     _attr_name = None
     _attr_entity_registry_enabled_default = True
 
-    def __init__(self, coordinator: AnwebCoordinator, mac: str) -> None:
+    def __init__(
+        self, coordinator: AnwebCoordinator, mac: str, name: str | None
+    ) -> None:
         super().__init__(coordinator)
         self._mac = mac
         client = coordinator.known.get(mac)
@@ -57,9 +77,10 @@ class AnwebTracker(CoordinatorEntity[AnwebCoordinator], ScannerEntity):
         self._attr_ip_address = client.ip_address if client else None
         self._attr_device_info = DeviceInfo(
             connections={(CONNECTION_NETWORK_MAC, mac)},
-            name=self._attr_hostname or mac,
             via_device=(DOMAIN, coordinator.config_entry.entry_id),
         )
+        if name:
+            self._attr_device_info["name"] = name
 
     @callback
     def _handle_coordinator_update(self) -> None:

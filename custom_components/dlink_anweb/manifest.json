@@ -12,6 +12,8 @@
   "loggers": [
     "custom_components.dlink_anweb"
   ],
-  "requirements": [],
+  "requirements": [
+    "aiooui>=0.1.11"
+  ],
   "version": "0.1.0"
 }
