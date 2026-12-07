@@ -57,7 +57,7 @@ class AnwebTracker(CoordinatorEntity[AnwebCoordinator], ScannerEntity):
         self._attr_ip_address = client.ip_address if client else None
         self._attr_device_info = DeviceInfo(
             connections={(CONNECTION_NETWORK_MAC, mac)},
-            default_name=self._attr_hostname or mac,
+            name=self._attr_hostname or mac,
             via_device=(DOMAIN, coordinator.config_entry.entry_id),
         )
 
