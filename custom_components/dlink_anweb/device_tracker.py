@@ -23,19 +23,15 @@ async def async_setup_entry(
 ) -> None:
     coordinator = entry.runtime_data
     tracked: set[str] = set()
-    devices = dr.async_get(hass)
+    router = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, entry.entry_id), entry.entry_id
+    )
+    router_id = router.id if router else None
     if not aiooui.is_loaded():
         await aiooui.async_load()
 
     @callback
-    def name_for(mac: str) -> str | None:
-        device = devices.async_get_device(connections={(CONNECTION_NETWORK_MAC, mac)})
-        if (
-            device
-            and device.name != mac
-            and device.config_entries - {entry.entry_id}
-        ):
-            return None
+    def name_for(mac: str) -> str:
         client = coordinator.known.get(mac)
         return device_name(mac, client.hostname if client else None, aiooui.get_vendor(mac))
 
@@ -45,7 +41,7 @@ async def async_setup_entry(
         if not new:
             return
         tracked.update(new)
-        async_add_entities(AnwebTracker(coordinator, mac, name_for(mac)) for mac in new)
+        async_add_entities(AnwebTracker(coordinator, mac, name_for(mac), router_id) for mac in new)
 
     registry = er.async_get(hass)
     add_new(
@@ -67,7 +63,11 @@ class AnwebTracker(CoordinatorEntity[AnwebCoordinator], ScannerEntity):
     _attr_entity_registry_enabled_default = True
 
     def __init__(
-        self, coordinator: AnwebCoordinator, mac: str, name: str | None
+        self,
+        coordinator: AnwebCoordinator,
+        mac: str,
+        name: str,
+        router_id: str | None,
     ) -> None:
         super().__init__(coordinator)
         self._mac = mac
@@ -77,10 +77,9 @@ class AnwebTracker(CoordinatorEntity[AnwebCoordinator], ScannerEntity):
         self._attr_ip_address = client.ip_address if client else None
         self._attr_device_info = DeviceInfo(
             connections={(CONNECTION_NETWORK_MAC, mac)},
-            via_device=(DOMAIN, coordinator.config_entry.entry_id),
+            name=name,
+            **({"via_device_id": router_id} if router_id else {}),
         )
-        if name:
-            self._attr_device_info["name"] = name
 
     @callback
     def _handle_coordinator_update(self) -> None:
